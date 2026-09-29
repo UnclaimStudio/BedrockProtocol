@@ -266,6 +266,7 @@ class PacketPool{
 		$this->registerPacket(new PartyDestinationCookieResponsePacket());
 		$this->registerPacket(new SetPlayerFurnaceOptionsPacket());
 		$this->registerPacket(new RecordStartedPacket());
+		$this->registerPacket(new ClientboundMatchmakingStatePacket());
 	}
 
 	public function registerPacket(Packet $packet) : void{

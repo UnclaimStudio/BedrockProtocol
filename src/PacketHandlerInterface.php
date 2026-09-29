@@ -479,4 +479,6 @@ interface PacketHandlerInterface{
 	public function handleSetPlayerFurnaceOptions(SetPlayerFurnaceOptionsPacket $packet) : bool;
 
 	public function handleRecordStartedPacket(RecordStartedPacket $packet) : bool;
+
+	public function handleClientboundMatchmakingStatePacket(ClientboundMatchmakingStatePacket $packet) : bool;
 }

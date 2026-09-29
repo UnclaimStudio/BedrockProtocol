@@ -945,4 +945,8 @@ trait PacketHandlerDefaultImplTrait{
 	public function handleRecordStartedPacket(RecordStartedPacket $packet) : bool{
 		return false;
 	}
+
+	public function handleClientboundMatchmakingStatePacket(ClientboundMatchmakingStatePacket $packet) : bool{
+		return false;
+	}
 }

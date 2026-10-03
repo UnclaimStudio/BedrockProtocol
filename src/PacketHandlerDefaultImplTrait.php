@@ -949,4 +949,8 @@ trait PacketHandlerDefaultImplTrait{
 	public function handleClientboundMatchmakingStatePacket(ClientboundMatchmakingStatePacket $packet) : bool{
 		return false;
 	}
+
+	public function handleServerboundStonecutterSetRecipePacket(ServerboundStonecutterSetRecipePacket $packet) : bool{
+		return false;
+	}
 }

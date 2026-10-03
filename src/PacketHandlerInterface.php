@@ -481,4 +481,6 @@ interface PacketHandlerInterface{
 	public function handleRecordStartedPacket(RecordStartedPacket $packet) : bool;
 
 	public function handleClientboundMatchmakingStatePacket(ClientboundMatchmakingStatePacket $packet) : bool;
+
+	public function handleServerboundStonecutterSetRecipePacket(ServerboundStonecutterSetRecipePacket $packet) : bool;
 }

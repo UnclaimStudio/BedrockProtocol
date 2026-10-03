@@ -953,4 +953,8 @@ trait PacketHandlerDefaultImplTrait{
 	public function handleServerboundStonecutterSetRecipePacket(ServerboundStonecutterSetRecipePacket $packet) : bool{
 		return false;
 	}
+
+	public function handleClientboundStonecutterSetRecipePacket(ClientboundStonecutterSetRecipePacket $packet) : bool{
+		return false;
+	}
 }

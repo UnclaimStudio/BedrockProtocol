@@ -268,6 +268,7 @@ class PacketPool{
 		$this->registerPacket(new RecordStartedPacket());
 		$this->registerPacket(new ClientboundMatchmakingStatePacket());
 		$this->registerPacket(new ServerboundStonecutterSetRecipePacket());
+		$this->registerPacket(new ClientboundStonecutterSetRecipePacket());
 	}
 
 	public function registerPacket(Packet $packet) : void{

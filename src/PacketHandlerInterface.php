@@ -483,4 +483,6 @@ interface PacketHandlerInterface{
 	public function handleClientboundMatchmakingStatePacket(ClientboundMatchmakingStatePacket $packet) : bool;
 
 	public function handleServerboundStonecutterSetRecipePacket(ServerboundStonecutterSetRecipePacket $packet) : bool;
+
+	public function handleClientboundStonecutterSetRecipePacket(ClientboundStonecutterSetRecipePacket $packet) : bool;
 }

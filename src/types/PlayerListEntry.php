@@ -29,7 +29,7 @@ class PlayerListEntry{
 	public string $xboxUserId;
 	public string $playFabId = "";
 	public string $platformChatId = "";
-	public int $buildPlatform = DeviceOS::UNKNOWN;
+	public DeviceOS $buildPlatform = DeviceOS::UNKNOWN;
 	public bool $isTeacher = false;
 	public bool $isHost = false;
 	public bool $isSubClient = false;

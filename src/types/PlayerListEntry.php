@@ -51,7 +51,7 @@ class PlayerListEntry{
 		string $xboxUserId = "",
 		string $playFabId = "",
 		string $platformChatId = "",
-		int $buildPlatform = -1,
+		DeviceOS $buildPlatform = DeviceOS::UNKNOWN,
 		bool $isTeacher = false,
 		bool $isHost = false,
 		bool $isSubClient = false,

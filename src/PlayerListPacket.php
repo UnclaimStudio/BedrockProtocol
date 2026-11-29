@@ -23,6 +23,7 @@ use pocketmine\color\Color;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\PlayerListEntry;
 use function count;
+use pocketmine\network\mcpe\protocol\types\DeviceOS;
 
 class PlayerListPacket extends DataPacket implements ClientboundPacket{
 	public const NETWORK_ID = ProtocolInfo::PLAYER_LIST_PACKET;
@@ -71,7 +72,7 @@ class PlayerListPacket extends DataPacket implements ClientboundPacket{
 				$entry->xboxUserId = CommonTypes::getString($in);
 				$entry->playFabId = CommonTypes::getString($in);
 				$entry->platformChatId = CommonTypes::getString($in);
-				$entry->buildPlatform = LE::readSignedInt($in);
+				$entry->buildPlatform = DeviceOS::from(LE::readSignedInt($in));
 				$entry->skinData = CommonTypes::getSkin($in);
 				$entry->isTeacher = CommonTypes::getBool($in);
 				$entry->isHost = CommonTypes::getBool($in);
@@ -99,7 +100,7 @@ class PlayerListPacket extends DataPacket implements ClientboundPacket{
 				CommonTypes::putString($out, $entry->xboxUserId);
 				CommonTypes::putString($out, $entry->playFabId);
 				CommonTypes::putString($out, $entry->platformChatId);
-				LE::writeSignedInt($out, $entry->buildPlatform);
+				LE::writeSignedInt($out, $entry->buildPlatform->value);
 				CommonTypes::putSkin($out, $entry->skinData);
 				CommonTypes::putBool($out, $entry->isTeacher);
 				CommonTypes::putBool($out, $entry->isHost);

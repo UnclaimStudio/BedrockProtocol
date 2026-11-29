@@ -27,8 +27,7 @@ class AgentActionEventPacket extends DataPacket implements ClientboundPacket{
 	public const NETWORK_ID = ProtocolInfo::AGENT_ACTION_EVENT_PACKET;
 
 	private string $requestId;
-	/** @see AgentActionType */
-	private int $action;
+	private AgentActionType $action;
 	private string $responseJson;
 
 	/**
@@ -44,20 +43,19 @@ class AgentActionEventPacket extends DataPacket implements ClientboundPacket{
 
 	public function getRequestId() : string{ return $this->requestId; }
 
-	/** @see AgentActionType */
-	public function getAction() : int{ return $this->action; }
+	public function getAction() : AgentActionType{ return $this->action; }
 
 	public function getResponseJson() : string{ return $this->responseJson; }
 
 	protected function decodePayload(ByteBufferReader $in) : void{
 		$this->requestId = CommonTypes::getString($in);
-		$this->action = LE::readUnsignedInt($in);
+		$this->action = AgentActionType::from(LE::readUnsignedInt($in));
 		$this->responseJson = CommonTypes::getString($in);
 	}
 
 	protected function encodePayload(ByteBufferWriter $out) : void{
 		CommonTypes::putString($out, $this->requestId);
-		LE::writeUnsignedInt($out, $this->action);
+		LE::writeUnsignedInt($out, $this->action->value);
 		CommonTypes::putString($out, $this->responseJson);
 	}
 

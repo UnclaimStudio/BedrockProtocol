@@ -14,18 +14,17 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-final class DeviceOS{
+enum DeviceOS : int{
 
-	public const GOOGLE = 0;
-	public const IOS = 1;
-	public const OSX = 2;
-	public const AMAZON = 3;
-	public const WIN32 = 4;
-	public const DEDICATED = 5;
-	public const SONY = 6;
-	public const NINTENDO = 7;
-	public const XBOX = 8;
-	public const LINUX = 9;
-	public const UNKNOWN = 10;
-
+	case UNKNOWN = -1;
+	case GOOGLE = 1;
+	case IOS = 2;
+	case OSX = 3;
+	case AMAZON = 4;
+	case WIN32 = 5;
+	case DEDICATED = 6;
+	case SONY = 11;
+	case NINTENDO = 12;
+	case XBOX = 13;
+	case LINUX = 15;
 }

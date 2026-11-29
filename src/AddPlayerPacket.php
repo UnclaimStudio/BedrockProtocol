@@ -58,7 +58,7 @@ class AddPlayerPacket extends DataPacket implements ClientboundPacket{
 	public array $links = [];
 	public ?PassengerOfBlockData $passengerBlockData = null;
 	public string $deviceId = ""; //TODO: fill player's device ID (???)
-	public int $buildPlatform = DeviceOS::UNKNOWN;
+	public DeviceOS $buildPlatform = DeviceOS::UNKNOWN;
 
 	/**
 	 * @generate-create-func

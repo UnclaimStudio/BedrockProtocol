@@ -18,39 +18,45 @@ use pmmp\encoding\Byte;
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 
 class ClientboundStonecutterSetRecipePacket extends DataPacket implements ClientboundPacket{
 	public const NETWORK_ID = ProtocolInfo::CLIENTBOUND_STONECUTTER_SET_RECIPE_PACKET;
 
-	private int $actorUId;
+	private int $playerActorUniqueId;
 	private int $containerId;
 	private int $recipeIndex;
 
-	public static function create(
-		int $actorUId,
-		int $containerId,
-		int $recipeIndex,
-	) : self{
+	/**
+	 * @generate-create-func
+	 */
+	public static function create(int $playerActorUniqueId, int $containerId, int $recipeIndex) : self{
 		$result = new self;
-		$result->actorUId = $actorUId;
+		$result->playerActorUniqueId = $playerActorUniqueId;
 		$result->containerId = $containerId;
 		$result->recipeIndex = $recipeIndex;
 		return $result;
 	}
 
+	public function getPlayerActorUniqueId() : int{ return $this->playerActorUniqueId; }
+
+	public function getContainerId() : int{ return $this->containerId; }
+
+	public function getRecipeIndex() : int{ return $this->recipeIndex; }
+
 	protected function decodePayload(ByteBufferReader $in) : void{
-		$this->actorUId = VarInt::readSignedLong($in);
+		$this->playerActorUniqueId = CommonTypes::getActorUniqueId($in);
 		$this->containerId = Byte::readUnsigned($in);
 		$this->recipeIndex = VarInt::readSignedInt($in);
 	}
 
 	protected function encodePayload(ByteBufferWriter $out) : void{
-		VarInt::writeSignedLong($out, $this->actorUId);
+		CommonTypes::putActorUniqueId($out, $this->playerActorUniqueId);
 		Byte::writeUnsigned($out, $this->containerId);
 		VarInt::writeSignedInt($out, $this->recipeIndex);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
-		$handler->handleClientboundStonecutterSetRecipePacket($this);
+		return $handler->handleClientboundStonecutterSetRecipe($this);
 	}
 }

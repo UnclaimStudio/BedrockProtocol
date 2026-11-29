@@ -17,29 +17,37 @@ namespace pocketmine\network\mcpe\protocol;
 use pmmp\encoding\Byte;
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
-use pocketmine\network\mcpe\protocol\types\inventory\FurnaceOptions;
+use pocketmine\network\mcpe\protocol\types\furnace\FurnaceOptions;
+use pocketmine\network\mcpe\protocol\types\furnace\FurnaceType;
 
-class SetPlayerFurnaceOptionsPacket extends DataPacket implements ServerboundPacket, ClientboundPacket {
+final class SetPlayerFurnaceOptionsPacket extends DataPacket implements ServerboundPacket{
 	public const NETWORK_ID = ProtocolInfo::SET_PLAYER_FURNACE_OPTIONS_PACKET;
 
-	public int $furnaceType;
-	public FurnaceOptions $options;
+	private FurnaceType $furnaceType;
+	private FurnaceOptions $furnaceOptions;
 
-	public static function create(int $furnaceType, FurnaceOptions $options) : self{
-		$result = new self();
+	/**
+	 * @generate-create-func
+	 */
+	public static function create(FurnaceType $furnaceType, FurnaceOptions $furnaceOptions) : self{
+		$result = new self;
 		$result->furnaceType = $furnaceType;
-		$result->options = $options;
+		$result->furnaceOptions = $furnaceOptions;
 		return $result;
 	}
 
-	public function decodePayload(ByteBufferReader $in) : void {
-		$this->furnaceType = Byte::readUnsigned($in);
-		$this->options = FurnaceOptions::decode($in);
+	public function getFurnaceType() : FurnaceType{ return $this->furnaceType; }
+
+	public function getFurnaceOptions() : FurnaceOptions{ return $this->furnaceOptions; }
+
+	protected function decodePayload(ByteBufferReader $in) : void{
+		$this->furnaceType = FurnaceType::fromPacket(Byte::readUnsigned($in));
+		$this->furnaceOptions = FurnaceOptions::read($in);
 	}
 
-	public function encodePayload(ByteBufferWriter $out) : void {
-		Byte::writeUnsigned($out, $this->furnaceType);
-		$this->options->encode($out);
+	protected function encodePayload(ByteBufferWriter $out) : void{
+		Byte::writeUnsigned($out, $this->furnaceType->value);
+		$this->furnaceOptions->write($out);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

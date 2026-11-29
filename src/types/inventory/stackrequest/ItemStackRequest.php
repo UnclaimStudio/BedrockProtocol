@@ -20,6 +20,7 @@ use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\DataDecodeException;
 use pmmp\encoding\LE;
 use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\ListSizeLimits;
 use pocketmine\network\mcpe\protocol\PacketDecodeException;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 
@@ -75,6 +76,7 @@ final class ItemStackRequest{
 			CraftRecipeOptionalStackRequestAction::ID => CraftRecipeOptionalStackRequestAction::read($in),
 			GrindstoneStackRequestAction::ID => GrindstoneStackRequestAction::read($in),
 			LoomStackRequestAction::ID => LoomStackRequestAction::read($in),
+			CraftReservedStackRequestAction::ID => CraftReservedStackRequestAction::read($in),
 			DeprecatedCraftingNonImplementedStackRequestAction::ID => DeprecatedCraftingNonImplementedStackRequestAction::read($in),
 			DeprecatedCraftingResultsStackRequestAction::ID => DeprecatedCraftingResultsStackRequestAction::read($in),
 			default => throw new PacketDecodeException("Unhandled item stack request action type $typeId"),
@@ -91,7 +93,7 @@ final class ItemStackRequest{
 				throw new PacketDecodeException("ItemStackRequestAction type mismatch: outer type $typeId, expected inner type $expectedInnerType, actual inner type $innerTypeId");
 			}
 			return self::readAction($in, $typeId);
-		});
+		}, ListSizeLimits::ITEM_STACK_REQUEST_ACTIONS);
 		$filterStrings = CommonTypes::readList($in, CommonTypes::getString(...));
 		$filterStringCause = LE::readSignedInt($in);
 		return new self($requestId, $actions, $filterStrings, $filterStringCause);

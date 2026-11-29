@@ -31,9 +31,8 @@ class PlaySoundPacket extends DataPacket implements ClientboundPacket{
 	public float $volume;
 	public float $pitch;
 	public int $loopCount = 0;
-	public bool $bypassListenerRangeCheck;
+	public bool $bypassListenerRangeCheck = false;
 	public ?int $serverSoundHandle = null;
-
 	public ?float $playbackPositionSeconds = null;
 
 	/**
@@ -49,7 +48,7 @@ class PlaySoundPacket extends DataPacket implements ClientboundPacket{
 		int $loopCount,
 		bool $bypassListenerRangeCheck,
 		?int $serverSoundHandle,
-		?int $playbackPositionSeconds,
+		?float $playbackPositionSeconds,
 	) : self{
 		$result = new self;
 		$result->soundName = $soundName;

@@ -21,13 +21,13 @@ use pmmp\encoding\VarInt;
 use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\AbilitiesData;
-use pocketmine\network\mcpe\protocol\types\ActorEventId;
 use pocketmine\network\mcpe\protocol\types\DeviceOS;
 use pocketmine\network\mcpe\protocol\types\entity\EntityLink;
 use pocketmine\network\mcpe\protocol\types\entity\MetadataProperty;
 use pocketmine\network\mcpe\protocol\types\entity\PropertySyncData;
-use pocketmine\network\mcpe\protocol\types\GameType;
+use pocketmine\network\mcpe\protocol\types\GameMode;
 use pocketmine\network\mcpe\protocol\types\inventory\ItemStackWrapper;
+use pocketmine\network\mcpe\protocol\types\PassengerOfBlockData;
 use Ramsey\Uuid\UuidInterface;
 use function count;
 
@@ -44,7 +44,7 @@ class AddPlayerPacket extends DataPacket implements ClientboundPacket{
 	public float $yaw = 0.0;
 	public float $headYaw = 0.0;
 	public ItemStackWrapper $item;
-	public GameType $gameMode;
+	public GameMode $gameMode;
 	/**
 	 * @var MetadataProperty[]
 	 * @phpstan-var array<int, MetadataProperty>
@@ -56,8 +56,9 @@ class AddPlayerPacket extends DataPacket implements ClientboundPacket{
 
 	/** @var EntityLink[] */
 	public array $links = [];
+	public ?PassengerOfBlockData $passengerBlockData = null;
 	public string $deviceId = ""; //TODO: fill player's device ID (???)
-	public DeviceOS $buildPlatform = DeviceOS::UNKNOWN;
+	public int $buildPlatform = DeviceOS::UNKNOWN;
 
 	/**
 	 * @generate-create-func
@@ -76,13 +77,14 @@ class AddPlayerPacket extends DataPacket implements ClientboundPacket{
 		float $yaw,
 		float $headYaw,
 		ItemStackWrapper $item,
-		GameType $gameMode,
+		GameMode $gameMode,
 		array $metadata,
 		PropertySyncData $syncedProperties,
 		AbilitiesData $abilities,
 		array $links,
+		?PassengerOfBlockData $passengerBlockData,
 		string $deviceId,
-		DeviceOS $buildPlatform,
+		int $buildPlatform,
 	) : self{
 		$result = new self;
 		$result->uuid = $uuid;
@@ -100,6 +102,7 @@ class AddPlayerPacket extends DataPacket implements ClientboundPacket{
 		$result->syncedProperties = $syncedProperties;
 		$result->abilities = $abilities;
 		$result->links = $links;
+		$result->passengerBlockData = $passengerBlockData;
 		$result->deviceId = $deviceId;
 		$result->buildPlatform = $buildPlatform;
 		return $result;
@@ -116,7 +119,7 @@ class AddPlayerPacket extends DataPacket implements ClientboundPacket{
 		$this->yaw = LE::readFloat($in);
 		$this->headYaw = LE::readFloat($in);
 		$this->item = CommonTypes::getItemStackWrapper($in);
-		$this->gameMode = GameType::from(VarInt::readSignedInt($in));
+		$this->gameMode = GameMode::fromPacket(VarInt::readSignedInt($in));
 		$this->metadata = CommonTypes::getEntityMetadata($in);
 		$this->syncedProperties = PropertySyncData::read($in);
 
@@ -127,8 +130,9 @@ class AddPlayerPacket extends DataPacket implements ClientboundPacket{
 			$this->links[$i] = CommonTypes::getEntityLink($in);
 		}
 
+		$this->passengerBlockData = CommonTypes::readOptional($in, PassengerOfBlockData::read(...));
 		$this->deviceId = CommonTypes::getString($in);
-		$this->buildPlatform = ActorEventId::from(LE::readSignedInt($in));
+		$this->buildPlatform = LE::readSignedInt($in);
 	}
 
 	protected function encodePayload(ByteBufferWriter $out) : void{
@@ -153,8 +157,9 @@ class AddPlayerPacket extends DataPacket implements ClientboundPacket{
 			CommonTypes::putEntityLink($out, $link);
 		}
 
+		CommonTypes::writeOptional($out, $this->passengerBlockData, static fn(ByteBufferWriter $out, PassengerOfBlockData $data) => $data->write($out));
 		CommonTypes::putString($out, $this->deviceId);
-		LE::writeSignedInt($out, $this->buildPlatform->value);
+		LE::writeSignedInt($out, $this->buildPlatform);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

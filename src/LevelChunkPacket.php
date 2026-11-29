@@ -27,7 +27,7 @@ class LevelChunkPacket extends DataPacket implements ClientboundPacket{
 	public const NETWORK_ID = ProtocolInfo::LEVEL_CHUNK_PACKET;
 
 	//this appears large enough for a world height of 1024 blocks - it may need to be increased in the future
-	private const MAX_BLOB_HASHES = 64;
+	private const MAX_BLOB_HASHES = ListSizeLimits::LEVEL_CHUNK_BLOB_HASHES;
 
 	private ChunkPosition $chunkPosition;
 	/** @phpstan-var DimensionIds::* */
@@ -38,6 +38,8 @@ class LevelChunkPacket extends DataPacket implements ClientboundPacket{
 	/** @var int[] */
 	private array $usedBlobHashes = [];
 	private string $extraPayload;
+	/** Whether the server biome data overrides the client biome data. */
+	private bool $clientBiomeUpdate;
 
 	/**
 	 * @generate-create-func
@@ -52,6 +54,7 @@ class LevelChunkPacket extends DataPacket implements ClientboundPacket{
 		bool $cacheEnabled,
 		array $usedBlobHashes,
 		string $extraPayload,
+		bool $clientBiomeUpdate,
 	) : self{
 		$result = new self;
 		$result->chunkPosition = $chunkPosition;
@@ -61,6 +64,7 @@ class LevelChunkPacket extends DataPacket implements ClientboundPacket{
 		$result->cacheEnabled = $cacheEnabled;
 		$result->usedBlobHashes = $usedBlobHashes;
 		$result->extraPayload = $extraPayload;
+		$result->clientBiomeUpdate = $clientBiomeUpdate;
 		return $result;
 	}
 
@@ -91,6 +95,8 @@ class LevelChunkPacket extends DataPacket implements ClientboundPacket{
 		return $this->extraPayload;
 	}
 
+	public function isClientBiomeUpdate() : bool{ return $this->clientBiomeUpdate; }
+
 	protected function decodePayload(ByteBufferReader $in) : void{
 		$this->chunkPosition = ChunkPosition::read($in);
 		$this->dimensionId = VarInt::readSignedInt($in);
@@ -99,16 +105,10 @@ class LevelChunkPacket extends DataPacket implements ClientboundPacket{
 		$this->subChunkRequestLimit = CommonTypes::readOptional($in, VarInt::readSignedInt(...));
 
 		$this->cacheEnabled = CommonTypes::getBool($in);
-		$this->usedBlobHashes = [];
-		$count = VarInt::readUnsignedInt($in);
-		if($count > self::MAX_BLOB_HASHES){
-			throw new PacketDecodeException("Expected at most " . self::MAX_BLOB_HASHES . " blob hashes, got " . $count);
-		}
-		for($i = 0; $i < $count; ++$i){
-			$this->usedBlobHashes[] = LE::readUnsignedLong($in);
-		}
+		$this->usedBlobHashes = CommonTypes::readList($in, LE::readUnsignedLong(...), self::MAX_BLOB_HASHES);
 
 		$this->extraPayload = CommonTypes::getString($in);
+		$this->clientBiomeUpdate = CommonTypes::getBool($in);
 	}
 
 	protected function encodePayload(ByteBufferWriter $out) : void{
@@ -127,6 +127,7 @@ class LevelChunkPacket extends DataPacket implements ClientboundPacket{
 		}
 
 		CommonTypes::putString($out, $this->extraPayload);
+		CommonTypes::putBool($out, $this->clientBiomeUpdate);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

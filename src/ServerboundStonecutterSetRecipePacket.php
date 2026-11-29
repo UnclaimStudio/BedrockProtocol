@@ -25,23 +25,23 @@ class ServerboundStonecutterSetRecipePacket extends DataPacket implements Server
 	private int $containerId;
 	private int $recipeIndex;
 
-	public function getContainerId() : int{ return $this->containerId; }
-	public function getRecipeIndex() : int{ return $this->recipeIndex; }
-
-	public static function create(
-		int $containerId,
-		int $recipeIndex,
-	) : self{
-		$result = new self();
+	/**
+	 * @generate-create-func
+	 */
+	public static function create(int $containerId, int $recipeIndex) : self{
+		$result = new self;
 		$result->containerId = $containerId;
 		$result->recipeIndex = $recipeIndex;
 		return $result;
 	}
 
+	public function getContainerId() : int{ return $this->containerId; }
+
+	public function getRecipeIndex() : int{ return $this->recipeIndex; }
+
 	protected function decodePayload(ByteBufferReader $in) : void{
 		$this->containerId = Byte::readUnsigned($in);
 		$this->recipeIndex = VarInt::readSignedInt($in);
-
 	}
 
 	protected function encodePayload(ByteBufferWriter $out) : void{
@@ -50,6 +50,6 @@ class ServerboundStonecutterSetRecipePacket extends DataPacket implements Server
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
-		return $handler->handleServerboundStonecutterSetRecipePacket($this);
+		return $handler->handleServerboundStonecutterSetRecipe($this);
 	}
 }

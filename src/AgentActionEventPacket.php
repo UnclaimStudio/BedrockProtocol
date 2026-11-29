@@ -33,7 +33,7 @@ class AgentActionEventPacket extends DataPacket implements ClientboundPacket{
 	/**
 	 * @generate-create-func
 	 */
-	public static function create(string $requestId, int $action, string $responseJson) : self{
+	public static function create(string $requestId, AgentActionType $action, string $responseJson) : self{
 		$result = new self;
 		$result->requestId = $requestId;
 		$result->action = $action;
@@ -49,7 +49,7 @@ class AgentActionEventPacket extends DataPacket implements ClientboundPacket{
 
 	protected function decodePayload(ByteBufferReader $in) : void{
 		$this->requestId = CommonTypes::getString($in);
-		$this->action = AgentActionType::from(LE::readUnsignedInt($in));
+		$this->action = AgentActionType::fromPacket(LE::readUnsignedInt($in));
 		$this->responseJson = CommonTypes::getString($in);
 	}
 

@@ -54,22 +54,22 @@ class PlayerListPacket extends DataPacket implements ClientboundPacket{
 	public function getEntries() : array{ return $this->entries; }
 
 	protected function decodePayload(ByteBufferReader $in) : void{
-		$count = VarInt::readUnsignedInt($in);
-		for($i = 0; $i < $count; ++$i){
+		$this->entries = CommonTypes::readList($in, static function(ByteBufferReader $in) : PlayerListEntry{
+			$entry = new PlayerListEntry();
 
-			$type = VarInt::readUnsignedInt($in);
+			$entry->type = VarInt::readUnsignedInt($in);
 			$innerType = Byte::readUnsigned($in);
-			$expectedInnerType = self::INNER_TYPES[$type] ?? "unknown";
+			$expectedInnerType = self::INNER_TYPES[$entry->type] ?? "unknown";
 			if($innerType !== $expectedInnerType){
-				throw new PacketDecodeException("Unexpected inner type $innerType for player list entry type $type, expected $expectedInnerType");
+				throw new PacketDecodeException("Unexpected inner type $innerType for player list entry type $entry->type, expected $expectedInnerType");
 			}
 
-			$entry = new PlayerListEntry();
-			if($type === self::TYPE_ADD){
+			if($entry->type === self::TYPE_ADD){
 				$entry->uuid = CommonTypes::getUUID($in);
 				$entry->actorUniqueId = CommonTypes::getActorUniqueId($in);
 				$entry->username = CommonTypes::getString($in);
 				$entry->xboxUserId = CommonTypes::getString($in);
+				$entry->playFabId = CommonTypes::getString($in);
 				$entry->platformChatId = CommonTypes::getString($in);
 				$entry->buildPlatform = LE::readSignedInt($in);
 				$entry->skinData = CommonTypes::getSkin($in);
@@ -77,13 +77,13 @@ class PlayerListPacket extends DataPacket implements ClientboundPacket{
 				$entry->isHost = CommonTypes::getBool($in);
 				$entry->isSubClient = CommonTypes::getBool($in);
 				$entry->color = CommonTypes::readColor($in);
-			}elseif($type === self::TYPE_REMOVE){
+			}elseif($entry->type === self::TYPE_REMOVE){
 				$entry->uuid = CommonTypes::getUUID($in);
 			}else{
-				throw new PacketDecodeException("Unknown player list entry type $type");
+				throw new PacketDecodeException("Unknown player list entry type $entry->type");
 			}
-			$this->entries[] = $entry;
-		}
+			return $entry;
+		}, ListSizeLimits::PLAYER_LIST_ENTRIES);
 	}
 
 	protected function encodePayload(ByteBufferWriter $out) : void{
@@ -97,6 +97,7 @@ class PlayerListPacket extends DataPacket implements ClientboundPacket{
 				CommonTypes::putActorUniqueId($out, $entry->actorUniqueId);
 				CommonTypes::putString($out, $entry->username);
 				CommonTypes::putString($out, $entry->xboxUserId);
+				CommonTypes::putString($out, $entry->playFabId);
 				CommonTypes::putString($out, $entry->platformChatId);
 				LE::writeSignedInt($out, $entry->buildPlatform);
 				CommonTypes::putSkin($out, $entry->skinData);

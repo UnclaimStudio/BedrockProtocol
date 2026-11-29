@@ -35,6 +35,7 @@ class MoveActorDeltaPacket extends DataPacket implements ClientboundPacket{
 	public bool $teleport = false; //force move in the docs
 	public bool $forceMoveLocalEntity = false; //force move local entity in the docs
 	public bool $forceCompletion = false;
+	/** Expected number of ticks before the next movement update, used for position interpolation duration on the client. */
 	public int $ticks;
 
 	/**

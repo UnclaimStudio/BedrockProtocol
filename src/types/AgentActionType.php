@@ -15,6 +15,8 @@ declare(strict_types=1);
 namespace pocketmine\network\mcpe\protocol\types;
 
 enum AgentActionType : int{
+	use PacketIntEnumTrait;
+
 	case ATTACK = 1;
 	case COLLECT = 2;
 	case DESTROY = 3;

@@ -113,7 +113,7 @@ final class PacketShapeData{
 		);
 	}
 
-	public static function text(int $networkId, Vector3 $location, string $text, float $lineGapHeight, bool $useRotation = false, ?Color $backgroundColor = null, bool $depthTest = true, bool $showBackface = true, bool $showTextBackface = true, ?Color $color = null, ?int $dimensionId = null, ?int $attachedToEntityId = null) : self{
+	public static function text(int $networkId, Vector3 $location, string $text, bool $useRotation = false, ?Color $backgroundColor = null, float $lineGapHeight = 0.0, bool $depthTest = true, bool $showBackface = true, bool $showTextBackface = true, ?Color $color = null, ?int $dimensionId = null, ?int $attachedToEntityId = null) : self{
 		return new self(
 			networkId: $networkId,
 			type: PrimitiveShapeType::TEXT,
@@ -241,7 +241,7 @@ final class PacketShapeData{
 		$maximumRenderDistance = CommonTypes::readOptional($in, LE::readFloat(...));
 		$color = CommonTypes::readOptional($in, CommonTypes::readColor(...));
 		$dimensionId = CommonTypes::readOptional($in, fn() => VarInt::readSignedInt($in));
-		$attachedToEntityId = CommonTypes::readOptional($in, fn() => CommonTypes::getActorRuntimeId($in));
+		$attachedToEntityId = CommonTypes::readOptional($in, fn() => CommonTypes::getActorUniqueId($in));
 
 		$payloadType = VarInt::readUnsignedInt($in);
 		//WTF IS THIS HORROR SHOW
@@ -291,7 +291,7 @@ final class PacketShapeData{
 		CommonTypes::writeOptional($out, $this->maximumRenderDistance, LE::writeFloat(...));
 		CommonTypes::writeOptional($out, $this->color, CommonTypes::writeColor(...));
 		CommonTypes::writeOptional($out, $this->dimensionId, fn(ByteBufferWriter $out, int $dimensionId) => VarInt::writeSignedInt($out, $dimensionId));
-		CommonTypes::writeOptional($out, $this->attachedToEntityId, fn(ByteBufferWriter $out, int $entityId) => CommonTypes::putActorRuntimeId($out, $entityId));
+		CommonTypes::writeOptional($out, $this->attachedToEntityId, fn(ByteBufferWriter $out, int $entityId) => CommonTypes::putActorUniqueId($out, $entityId));
 
 		VarInt::writeUnsignedInt($out, $this->payload?->getTypeId() ?? PrimitiveShapeType::PAYLOAD_TYPE_NONE);
 		$this->payload?->write($out);

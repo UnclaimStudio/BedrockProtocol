@@ -42,6 +42,8 @@ final class PrimitiveShapeTextPayload extends PrimitiveShapePayload{
 
 	public function getBackgroundColor() : ?Color{ return $this->backgroundColor; }
 
+	public function getLineGapHeight() : float{ return $this->lineGapHeight; }
+
 	public function hasDepthTest() : bool{ return $this->depthTest; }
 
 	public function hasShowBackface() : bool{ return $this->showBackface; }
@@ -57,7 +59,7 @@ final class PrimitiveShapeTextPayload extends PrimitiveShapePayload{
 		$showBackface = CommonTypes::getBool($in);
 		$showTextBackface = CommonTypes::getBool($in);
 
-		return new self($text, $useRotation, $backgroundColor,$lineGapHeight, $depthTest, $showBackface, $showTextBackface);
+		return new self($text, $useRotation, $backgroundColor, $lineGapHeight, $depthTest, $showBackface, $showTextBackface);
 	}
 
 	public function write(ByteBufferWriter $out) : void{

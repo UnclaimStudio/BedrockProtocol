@@ -24,7 +24,6 @@ use pocketmine\network\mcpe\protocol\types\inventory\HandSlot;
 class AnimatePacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
 	public const NETWORK_ID = ProtocolInfo::ANIMATE_PACKET;
 
-	public const NO_ACTION = 0;
 	public const ACTION_SWING_ARM = 1;
 
 	public const ACTION_STOP_SLEEP = 3;
@@ -35,9 +34,9 @@ class AnimatePacket extends DataPacket implements ClientboundPacket, Serverbound
 	public int $actorRuntimeId;
 	public float $data = 0.0;
 	public ?string $swingSource = null;
-	public HandSlot $hand;
+	public HandSlot $hand = HandSlot::MAINHAND;
 
-	public static function create(int $actorRuntimeId, int $action, HandSlot $hand, float $data = 0.0, ?string $swingSource = null) : self{
+	public static function create(int $actorRuntimeId, int $action, float $data = 0.0, ?string $swingSource = null, HandSlot $hand = HandSlot::MAINHAND) : self{
 		$result = new self;
 		$result->actorRuntimeId = $actorRuntimeId;
 		$result->action = $action;
@@ -52,7 +51,7 @@ class AnimatePacket extends DataPacket implements ClientboundPacket, Serverbound
 		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
 		$this->data = LE::readFloat($in);
 		$this->swingSource = CommonTypes::readOptional($in, CommonTypes::getString(...));
-		$this->hand = HandSlot::from(Byte::readUnsigned($in));
+		$this->hand = CommonTypes::readHandSlot($in);
 	}
 
 	protected function encodePayload(ByteBufferWriter $out) : void{
@@ -60,7 +59,7 @@ class AnimatePacket extends DataPacket implements ClientboundPacket, Serverbound
 		CommonTypes::putActorRuntimeId($out, $this->actorRuntimeId);
 		LE::writeFloat($out, $this->data);
 		CommonTypes::writeOptional($out, $this->swingSource, CommonTypes::putString(...));
-		Byte::writeUnsigned($out, $this->hand->value);
+		CommonTypes::writeHandSlot($out, $this->hand);
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{

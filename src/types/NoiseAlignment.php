@@ -20,29 +20,31 @@ use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\VarInt;
 
 /**
- * @see AttributeEnvironment
+ * @see AttributeEnvironmentNoiseTransitionSettings
  */
 final class NoiseAlignment{
-	public function __construct(
-		private int $type,
-		private int $value,
-	) {}
 
-	/**
-	 * @see NoiseAlignmentType
-	 */
-	public function getType() : int { return $this->type; }
+	public function __construct(
+		private NoiseAlignmentType $type,
+		private int $value
+	){}
+
+	public function getType() : NoiseAlignmentType{ return $this->type; }
 
 	public function getValue() : int{ return $this->value; }
 
-	public static function read(ByteBufferReader $in) : self {
-		$type = Byte::readUnsigned($in);
+	public static function read(ByteBufferReader $in) : self{
+		$type = NoiseAlignmentType::fromPacket(Byte::readUnsigned($in));
 		$value = VarInt::readUnsignedInt($in);
-		return new self($type, $value);
+
+		return new self(
+			$type,
+			$value
+		);
 	}
 
-	public function write(ByteBufferWriter $out) : void {
-		Byte::writeUnsigned($out, $this->type);
+	public function write(ByteBufferWriter $out) : void{
+		Byte::writeUnsigned($out, $this->type->value);
 		VarInt::writeUnsignedInt($out, $this->value);
 	}
 }

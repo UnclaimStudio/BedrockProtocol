@@ -29,7 +29,7 @@ final class LevelSettings{
 	public int $seed;
 	public SpawnSettings $spawnSettings;
 	public int $generator = GeneratorType::OVERWORLD;
-	public int $worldGamemode;
+	public GameMode $worldGamemode;
 	public bool $hardcore = false;
 	public int $difficulty;
 	public BlockPosition $spawnPosition;
@@ -37,6 +37,7 @@ final class LevelSettings{
 	public int $editorWorldType = EditorWorldType::NON_EDITOR;
 	public bool $createdInEditorMode = false;
 	public bool $exportedFromEditorMode = false;
+	public int $editorLevelMigrationVersion = EditorLevelMigrationVersion::LEGACY;
 	public int $time = -1;
 	public int $eduEditionOffer = EducationEditionOffer::NONE;
 	public bool $hasEduFeaturesEnabled = false;
@@ -58,7 +59,7 @@ final class LevelSettings{
 	public Experiments $experiments;
 	public bool $hasBonusChestEnabled = false;
 	public bool $hasStartWithMapEnabled = false;
-	public int $defaultPlayerPermission = PlayerPermissions::MEMBER; //TODO
+	public PlayerPermissions $defaultPlayerPermission = PlayerPermissions::MEMBER; //TODO
 
 	public int $serverChunkTickRadius = 4; //TODO (leave as default for now)
 
@@ -103,7 +104,7 @@ final class LevelSettings{
 		$this->seed = LE::readUnsignedLong($in);
 		$this->spawnSettings = SpawnSettings::read($in);
 		$this->generator = VarInt::readSignedInt($in);
-		$this->worldGamemode = VarInt::readSignedInt($in);
+		$this->worldGamemode = GameMode::fromPacket(VarInt::readSignedInt($in));
 		$this->hardcore = CommonTypes::getBool($in);
 		$this->difficulty = VarInt::readSignedInt($in);
 		$this->spawnPosition = CommonTypes::getBlockPosition($in);
@@ -111,8 +112,9 @@ final class LevelSettings{
 		$this->editorWorldType = VarInt::readSignedInt($in);
 		$this->createdInEditorMode = CommonTypes::getBool($in);
 		$this->exportedFromEditorMode = CommonTypes::getBool($in);
+		$this->editorLevelMigrationVersion = Byte::readSigned($in);
 		$this->time = VarInt::readSignedInt($in);
-		$this->eduEditionOffer = VarInt::readSignedInt($in);
+		$this->eduEditionOffer = VarInt::readUnsignedInt($in);
 		$this->hasEduFeaturesEnabled = CommonTypes::getBool($in);
 		$this->eduProductUUID = CommonTypes::getString($in);
 		$this->rainLevel = LE::readFloat($in);
@@ -128,7 +130,7 @@ final class LevelSettings{
 		$this->experiments = Experiments::read($in);
 		$this->hasBonusChestEnabled = CommonTypes::getBool($in);
 		$this->hasStartWithMapEnabled = CommonTypes::getBool($in);
-		$this->defaultPlayerPermission = VarInt::readSignedInt($in);
+		$this->defaultPlayerPermission = PlayerPermissions::fromPacket(Byte::readSigned($in));
 		$this->serverChunkTickRadius = LE::readSignedInt($in); //doesn't make sense for this to be signed, but that's what the spec says
 		$this->hasLockedBehaviorPack = CommonTypes::getBool($in);
 		$this->hasLockedResourcePack = CommonTypes::getBool($in);
@@ -156,7 +158,7 @@ final class LevelSettings{
 		LE::writeUnsignedLong($out, $this->seed);
 		$this->spawnSettings->write($out);
 		VarInt::writeSignedInt($out, $this->generator);
-		VarInt::writeSignedInt($out, $this->worldGamemode);
+		VarInt::writeSignedInt($out, $this->worldGamemode->value);
 		CommonTypes::putBool($out, $this->hardcore);
 		VarInt::writeSignedInt($out, $this->difficulty);
 		CommonTypes::putBlockPosition($out, $this->spawnPosition);
@@ -164,8 +166,9 @@ final class LevelSettings{
 		VarInt::writeSignedInt($out, $this->editorWorldType);
 		CommonTypes::putBool($out, $this->createdInEditorMode);
 		CommonTypes::putBool($out, $this->exportedFromEditorMode);
+		Byte::writeSigned($out, $this->editorLevelMigrationVersion);
 		VarInt::writeSignedInt($out, $this->time);
-		VarInt::writeSignedInt($out, $this->eduEditionOffer);
+		VarInt::writeUnsignedInt($out, $this->eduEditionOffer);
 		CommonTypes::putBool($out, $this->hasEduFeaturesEnabled);
 		CommonTypes::putString($out, $this->eduProductUUID);
 		LE::writeFloat($out, $this->rainLevel);
@@ -181,7 +184,7 @@ final class LevelSettings{
 		$this->experiments->write($out);
 		CommonTypes::putBool($out, $this->hasBonusChestEnabled);
 		CommonTypes::putBool($out, $this->hasStartWithMapEnabled);
-		VarInt::writeSignedInt($out, $this->defaultPlayerPermission);
+		Byte::writeSigned($out, $this->defaultPlayerPermission->value);
 		LE::writeSignedInt($out, $this->serverChunkTickRadius); //doesn't make sense for this to be signed, but that's what the spec says
 		CommonTypes::putBool($out, $this->hasLockedBehaviorPack);
 		CommonTypes::putBool($out, $this->hasLockedResourcePack);

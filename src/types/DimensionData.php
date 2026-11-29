@@ -26,17 +26,19 @@ use Ramsey\Uuid\UuidInterface;
 final class DimensionData{
 
 	public function __construct(
-		private int $maxHeight,
-		private int $minHeight,
+		private int $minimumY,
+		private int $heightRange,
 		private int $generator,
 		private int $dimensionType,
 		private UuidInterface $packId,
 		private string $defaultBiome,
+		private int $cloudHeight,
+		private bool $renderClouds
 	){}
 
-	public function getMaxHeight() : int{ return $this->maxHeight; }
+	public function getMinimumY() : int{ return $this->minimumY; }
 
-	public function getMinHeight() : int{ return $this->minHeight; }
+	public function getHeightRange() : int{ return $this->heightRange; }
 
 	public function getGenerator() : int{ return $this->generator; }
 
@@ -46,23 +48,31 @@ final class DimensionData{
 
 	public function getDefaultBiome() : string{ return $this->defaultBiome; }
 
+	public function getCloudHeight() : int{ return $this->cloudHeight; }
+
+	public function isRenderClouds() : bool{ return $this->renderClouds; }
+
 	public static function read(ByteBufferReader $in) : self{
-		$maxHeight = VarInt::readSignedInt($in);
-		$minHeight = VarInt::readSignedInt($in);
+		$minimumY = VarInt::readSignedInt($in);
+		$heightRange = VarInt::readSignedInt($in);
 		$generator = VarInt::readSignedInt($in);
 		$dimensionType = VarInt::readSignedInt($in);
 		$packId = CommonTypes::getUUID($in);
 		$defaultBiome = CommonTypes::getString($in);
+		$cloudHeight = VarInt::readSignedInt($in);
+		$renderClouds = CommonTypes::getBool($in);
 
-		return new self($maxHeight, $minHeight, $generator, $dimensionType, $packId, $defaultBiome);
+		return new self($minimumY, $heightRange, $generator, $dimensionType, $packId, $defaultBiome, $cloudHeight, $renderClouds);
 	}
 
 	public function write(ByteBufferWriter $out) : void{
-		VarInt::writeSignedInt($out, $this->maxHeight);
-		VarInt::writeSignedInt($out, $this->minHeight);
+		VarInt::writeSignedInt($out, $this->minimumY);
+		VarInt::writeSignedInt($out, $this->heightRange);
 		VarInt::writeSignedInt($out, $this->generator);
 		VarInt::writeSignedInt($out, $this->dimensionType);
 		CommonTypes::putUUID($out, $this->packId);
 		CommonTypes::putString($out, $this->defaultBiome);
+		VarInt::writeSignedInt($out, $this->cloudHeight);
+		CommonTypes::putBool($out, $this->renderClouds);
 	}
 }

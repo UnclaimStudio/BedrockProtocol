@@ -942,7 +942,39 @@ trait PacketHandlerDefaultImplTrait{
 		return false;
 	}
 
-	public function handleRecordStartedPacket(RecordStartedPacket $packet) : bool{
+	public function handleRecordStarted(RecordStartedPacket $packet) : bool{
+		return false;
+	}
+
+	public function handleClientboundMatchmakingState(ClientboundMatchmakingStatePacket $packet) : bool{
+		return false;
+	}
+
+	public function handleServerboundStonecutterSetRecipe(ServerboundStonecutterSetRecipePacket $packet) : bool{
+		return false;
+	}
+
+	public function handleClientboundStonecutterSetRecipe(ClientboundStonecutterSetRecipePacket $packet) : bool{
+		return false;
+	}
+
+	public function handleServerboundMatchmakingCancel(ServerboundMatchmakingCancelPacket $packet) : bool{
+		return false;
+	}
+
+	public function handleSetPassengerOfBlock(SetPassengerOfBlockPacket $packet) : bool{
+		return false;
+	}
+
+	public function handleServerboundCursorItemDrag(ServerboundCursorItemDragPacket $packet) : bool{
+		return false;
+	}
+
+	public function handleClientboundPlayAudioContent(ClientboundPlayAudioContentPacket $packet) : bool{
+		return false;
+	}
+
+	public function handleServerboundRegisterAudioContent(ServerboundRegisterAudioContentPacket $packet) : bool{
 		return false;
 	}
 }

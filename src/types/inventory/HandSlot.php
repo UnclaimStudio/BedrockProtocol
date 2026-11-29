@@ -14,7 +14,11 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types\inventory;
 
+use pocketmine\network\mcpe\protocol\types\PacketIntEnumTrait;
+
 enum HandSlot : int{
-	case MAIN_HAND = 0;
+	use PacketIntEnumTrait;
+
+	case MAINHAND = 0;
 	case OFFHAND = 1;
 }

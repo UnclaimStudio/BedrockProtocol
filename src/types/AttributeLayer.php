@@ -17,6 +17,7 @@ namespace pocketmine\network\mcpe\protocol\types;
 use pmmp\encoding\ByteBufferReader;
 use pmmp\encoding\ByteBufferWriter;
 use pmmp\encoding\VarInt;
+use pocketmine\network\mcpe\protocol\ListSizeLimits;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use function count;
 
@@ -31,15 +32,12 @@ final class AttributeLayer{
 	 */
 	public function __construct(
 		private string $name,
-		private ?string $noiseName,
 		private int $dimension,
 		private AttributeLayerSettings $settings,
 		private array $attributes,
 	){}
 
 	public function getName() : string{ return $this->name; }
-
-	public function getNoiseName() : ?string{ return $this->noiseName; }
 
 	public function getDimension() : int{ return $this->dimension; }
 
@@ -53,18 +51,13 @@ final class AttributeLayer{
 
 	public static function read(ByteBufferReader $in) : self{
 		$name = CommonTypes::getString($in);
-		$noiseName = CommonTypes::readOptional($in, CommonTypes::getString(...));
-		$dimension = VarInt::readUnsignedInt($in);
+		$dimension = VarInt::readSignedInt($in);
 		$settings = AttributeLayerSettings::read($in);
 
-		$attributes = [];
-		for($i = 0, $len = VarInt::readUnsignedInt($in); $i < $len; ++$i){
-			$attributes[] = AttributeEnvironment::read($in);
-		}
+		$attributes = CommonTypes::readList($in, AttributeEnvironment::read(...), ListSizeLimits::ATTRIBUTE_LAYER_ATTRIBUTES);
 
 		return new self(
 			$name,
-			$noiseName,
 			$dimension,
 			$settings,
 			$attributes,
@@ -73,8 +66,7 @@ final class AttributeLayer{
 
 	public function write(ByteBufferWriter $out) : void{
 		CommonTypes::putString($out, $this->name);
-		CommonTypes::writeOptional($out, $this->name, CommonTypes::putString(...));
-		VarInt::writeUnsignedInt($out, $this->dimension);
+		VarInt::writeSignedInt($out, $this->dimension);
 		$this->settings->write($out);
 
 		VarInt::writeUnsignedInt($out, count($this->attributes));

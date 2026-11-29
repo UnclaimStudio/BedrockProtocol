@@ -20,24 +20,25 @@ use pmmp\encoding\LE;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\BlockPosition;
 
-class RecordStartedPacket extends DataPacket implements ServerboundPacket{
+class RecordStartedPacket extends DataPacket implements ClientboundPacket{
 	public const NETWORK_ID = ProtocolInfo::RECORD_STARTED_PACKET;
 
-	public BlockPosition $blockPosition;
-	public int $serverSoundHandle;
+	private BlockPosition $blockPosition;
+	private int $serverSoundHandle;
 
-	public static function create(
-		BlockPosition $blockPosition,
-		int $serverSoundHandle,
-	) : self{
-		$result = new self();
+	/**
+	 * @generate-create-func
+	 */
+	public static function create(BlockPosition $blockPosition, int $serverSoundHandle) : self{
+		$result = new self;
 		$result->blockPosition = $blockPosition;
 		$result->serverSoundHandle = $serverSoundHandle;
 		return $result;
 	}
 
 	public function getBlockPosition() : BlockPosition{ return $this->blockPosition; }
-	public function getServerSoundHandle() : int { return $this->serverSoundHandle; }
+
+	public function getServerSoundHandle() : int{ return $this->serverSoundHandle; }
 
 	protected function decodePayload(ByteBufferReader $in) : void{
 		$this->blockPosition = CommonTypes::getBlockPosition($in);
@@ -50,6 +51,6 @@ class RecordStartedPacket extends DataPacket implements ServerboundPacket{
 	}
 
 	public function handle(PacketHandlerInterface $handler) : bool{
-		return $handler->handleRecordStartedPacket($this);
+		return $handler->handleRecordStarted($this);
 	}
 }

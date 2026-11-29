@@ -63,22 +63,17 @@ class ClientboundMapItemDataPacket extends DataPacket implements ClientboundPack
 		$this->isLocked = CommonTypes::getBool($in);
 		$this->origin = CommonTypes::getBlockPosition($in);
 
-		$this->parentMapIds = CommonTypes::readOptional($in, static fn($in) => CommonTypes::readList($in, CommonTypes::getActorUniqueId(...)));
+		$this->parentMapIds = CommonTypes::readOptional($in, static fn($in) => CommonTypes::readList($in, CommonTypes::getActorUniqueId(...), ListSizeLimits::CLIENTBOUND_MAP_PARENT_MAP_IDS));
 
 		$this->scale = CommonTypes::readOptional($in, Byte::readUnsigned(...));
 
 		$this->trackedEntities = CommonTypes::readOptional($in, static fn($in) => CommonTypes::readList($in, static function($in){
 			$object = new MapTrackedObject();
 			$object->type = LE::readUnsignedInt($in);
-			if($object->type === MapTrackedObject::TYPE_BLOCK){
-				$object->blockPosition = CommonTypes::getBlockPosition($in);
-			}elseif($object->type === MapTrackedObject::TYPE_ENTITY){
-				$object->actorUniqueId = CommonTypes::getActorUniqueId($in);
-			}else{
-				throw new PacketDecodeException("Unknown map object type $object->type");
-			}
+			$object->actorUniqueId = CommonTypes::readOptional($in, CommonTypes::getActorUniqueId(...));
+			$object->blockPosition = CommonTypes::readOptional($in, CommonTypes::getBlockPosition(...));
 			return $object;
-		}));
+		}, ListSizeLimits::CLIENTBOUND_MAP_TRACKED_ENTITIES));
 
 		$this->decorations = CommonTypes::readOptional($in, static fn($in) => CommonTypes::readList($in, static function($in){
 			$iconId = Byte::readUnsigned($in);
@@ -89,7 +84,7 @@ class ClientboundMapItemDataPacket extends DataPacket implements ClientboundPack
 			$label = CommonTypes::getString($in);
 			$color = CommonTypes::readColor($in);
 			return new MapDecoration($icon, $rotation, $xOffset, $yOffset, $label, $color);
-		}));
+		}, ListSizeLimits::CLIENTBOUND_MAP_DECORATIONS));
 
 		$width = CommonTypes::readOptional($in, VarInt::readSignedInt(...));
 		$height = CommonTypes::readOptional($in, VarInt::readSignedInt(...));
@@ -126,13 +121,8 @@ class ClientboundMapItemDataPacket extends DataPacket implements ClientboundPack
 
 		CommonTypes::writeOptional($out, $this->trackedEntities, static fn($out, $v) => CommonTypes::writeList($out, $v, static function($out, $object) : void{
 			LE::writeUnsignedInt($out, $object->type);
-			if($object->type === MapTrackedObject::TYPE_BLOCK){
-				CommonTypes::putBlockPosition($out, $object->blockPosition);
-			}elseif($object->type === MapTrackedObject::TYPE_ENTITY){
-				CommonTypes::putActorUniqueId($out, $object->actorUniqueId);
-			}else{
-				throw new \InvalidArgumentException("Unknown map object type $object->type");
-			}
+			CommonTypes::writeOptional($out, $object->actorUniqueId, CommonTypes::putActorUniqueId(...));
+			CommonTypes::writeOptional($out, $object->blockPosition, CommonTypes::putBlockPosition(...));
 		}));
 
 		CommonTypes::writeOptional($out, $this->decorations, static fn($out, $v) => CommonTypes::writeList($out, $v, static function($out, $decoration) : void{

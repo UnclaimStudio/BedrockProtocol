@@ -49,7 +49,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           ini-values: xdebug.max_nesting_level=3000
-
+      
       - name: Install ext-encoding
         run: |
           git clone --depth 1 --branch 1.0.0 https://github.com/pmmp/ext-encoding.git /tmp/ext-encoding

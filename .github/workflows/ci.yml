@@ -18,7 +18,17 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           ini-values: xdebug.max_nesting_level=3000
-          extensions: encoding-pmmp/ext-encoding@1.0.0
+
+      - name: Install ext-encoding
+        run: |
+          git clone --depth 1 --branch 1.0.0 https://github.com/pmmp/ext-encoding.git /tmp/ext-encoding
+          cd /tmp/ext-encoding
+          phpize
+          ./configure
+          make -j$(nproc)
+          sudo make install
+          echo "extension=encoding.so" | sudo tee /etc/php/${{ matrix.php }}/cli/conf.d/20-encoding.ini
+          php --ri encoding
 
       - name: Load Composer package cache
         uses: actions/cache@v4

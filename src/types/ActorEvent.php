@@ -14,7 +14,7 @@ declare(strict_types=1);
 
 namespace pocketmine\network\mcpe\protocol\types;
 
-enum ActorEventId : int{
+enum ActorEvent : int{
 	case NONE = 0;
 	case JUMP = 1;
 	case HURT = 2;

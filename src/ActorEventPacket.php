@@ -21,21 +21,20 @@ use pmmp\encoding\VarInt;
 use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\protocol\serializer\CommonTypes;
 use pocketmine\network\mcpe\protocol\types\ActorEvent;
-use pocketmine\network\mcpe\protocol\types\ActorEventId;
 
 class ActorEventPacket extends DataPacket implements ClientboundPacket, ServerboundPacket{
 	public const NETWORK_ID = ProtocolInfo::ACTOR_EVENT_PACKET;
 
 	public int $actorRuntimeId;
-	/** @see ActorEventId */
-	public ActorEventId $eventId;
+	/** @see ActorEvent */
+	public ActorEvent $eventId;
 	public int $eventData = 0;
 	public ?Vector3 $firePosition = null;
 
 	/**
 	 * @generate-create-func
 	 */
-	public static function create(int $actorRuntimeId, ActorEventId $eventId, int $eventData, ?Vector3 $firePosition) : self{
+	public static function create(int $actorRuntimeId, ActorEvent $eventId, int $eventData, ?Vector3 $firePosition) : self{
 		$result = new self;
 		$result->actorRuntimeId = $actorRuntimeId;
 		$result->eventId = $eventId;
@@ -46,7 +45,7 @@ class ActorEventPacket extends DataPacket implements ClientboundPacket, Serverbo
 
 	protected function decodePayload(ByteBufferReader $in) : void{
 		$this->actorRuntimeId = CommonTypes::getActorRuntimeId($in);
-		$this->eventId = ActorEventId::from(Byte::readUnsigned($in));
+		$this->eventId = ActorEvent::from(Byte::readUnsigned($in));
 		$this->eventData = VarInt::readSignedInt($in);
 		$this->firePosition = CommonTypes::readOptional($in, CommonTypes::getVector3(...));
 	}

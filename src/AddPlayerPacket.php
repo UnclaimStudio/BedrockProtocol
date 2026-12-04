@@ -84,7 +84,7 @@ class AddPlayerPacket extends DataPacket implements ClientboundPacket{
 		array $links,
 		?PassengerOfBlockData $passengerBlockData,
 		string $deviceId,
-		int $buildPlatform,
+		DeviceOS $buildPlatform,
 	) : self{
 		$result = new self;
 		$result->uuid = $uuid;
